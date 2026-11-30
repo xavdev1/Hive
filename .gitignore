@@ -1,2 +1,5 @@
 __pycache__/
 .venv/
+/training/**/*.png
+/training/data/index.csv
+/weights
