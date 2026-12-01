@@ -27,6 +27,7 @@ with socket.create_server(("0.0.0.0", PORT)) as server, ExitStack() as connectio
         # connection is the socket for that worker | address[0] is its IP
         connection, address = server.accept()
         connections.enter_context(connection)
+        connection.settimeout(30.0)
 
         # "rwb" gives us a stream that can read and write bytes.
         stream = connections.enter_context(connection.makefile("rwb"))
@@ -64,7 +65,13 @@ with socket.create_server(("0.0.0.0", PORT)) as server, ExitStack() as connectio
         total = 0
 
         for worker_id, stream in enumerate(active, start=1):
-            reply = read_message(stream)
+            try:
+                reply = read_message(stream)
+            except TimeoutError:
+                raise SystemExit(
+                    f"Worker {worker_id} timed out while sending its result."
+                ) from None
+
             print(f"Worker {worker_id} returned {reply['result']}")
             total += reply["result"]
 

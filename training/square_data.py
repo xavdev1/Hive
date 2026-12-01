@@ -17,7 +17,15 @@ def generate_data():
     with INDEX_PATH.open("a+", newline="", encoding="utf-8") as index_file:
         index_file.seek(0)
         rows = csv.DictReader(index_file)
-        last_id = max((int(row["id"]) for row in rows), default=0)
+        last_indexed_id = max((int(row["id"]) for row in rows), default=0)
+
+        last_image_id = 0
+        for image_path in DATA_DIR.glob("square_*.png"):
+            image_id = image_path.stem.removeprefix("square_")
+            if image_id.isdecimal():
+                last_image_id = max(last_image_id, int(image_id))
+
+        last_id = max(last_indexed_id, last_image_id)
 
         writer = csv.writer(index_file)
         if index_file.tell() == 0:
