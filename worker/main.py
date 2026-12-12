@@ -19,18 +19,22 @@ with socket.create_connection((CONTROLLER_IP, PORT)) as connection:
                 task = read_message(stream)
 
             except EOFError:
-                print("Controller closed the session.")
+                print("Controller closed the session")
                 break
 
             if task.get("type") == "train":
-                # get the images and answers and current weights
-                images, targets, *weights = read_arrays(stream, task["count"])
+                # get the compressed byte count from the header
+                compressed_size = task.get("compressed_size")
 
-                # work out the gradients for these images
+                # read the batch and decompress it if needed
+                images, targets, *weights = read_arrays(stream, task["count"], compressed_size=compressed_size)
+
                 changes = gradients(images, targets, weights)
 
-                # send them back and wait for the next job
-                send_arrays(stream, "gradients", changes)
+                # reply in the same format as the request
+                send_arrays(stream, "gradients", changes,compress=compressed_size is not None)
+
+                
                 continue
 
             # If the controller sent {"numbers": [1, 3]}, this worker computes 4

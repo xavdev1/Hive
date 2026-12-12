@@ -1,4 +1,8 @@
+from pathlib import Path
+
 import numpy as np
+
+MODEL_PATH = Path(__file__).with_name("weights") / "square_model.npz"
 
 # Rng is a random number generator / it gaves the weights there starting value
 def new_weights(rng):

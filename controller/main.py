@@ -29,7 +29,7 @@ with socket.create_server(("0.0.0.0", PORT)) as server, ExitStack() as connectio
         connections.enter_context(connection)
         connection.settimeout(30.0)
 
-        # "rwb" gives us a stream that can read and write bytes.
+        # "rwb" gives us a stream that can read and write bytes
         stream = connections.enter_context(connection.makefile("rwb"))
         workers.append(stream)
         print(f"Worker {worker_id} connected from {address[0]}")
@@ -56,7 +56,7 @@ with socket.create_server(("0.0.0.0", PORT)) as server, ExitStack() as connectio
         # Send every assiagment before we start waiting for replis
         for index, stream in enumerate(active):
 
-            # if there list is [1,2,3,4] to add the two workers will add [1,3] and [2,3]
+            # two workers split [1, 2, 3, 4] into [1, 3] and [2, 4]
             chunks = numbers[index::len(active)]
             print(f"sending {chunks} to worker {index + 1}")
             send_message(stream, {"numbers": chunks})
@@ -69,7 +69,7 @@ with socket.create_server(("0.0.0.0", PORT)) as server, ExitStack() as connectio
                 reply = read_message(stream)
             except TimeoutError:
                 raise SystemExit(
-                    f"Worker {worker_id} timed out while sending its result."
+                    f"Worker {worker_id} timed out while sending its result"
                 ) from None
 
             print(f"Worker {worker_id} returned {reply['result']}")

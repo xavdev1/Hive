@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 
 IMAGES_PER_RUN = 784
+TRAINING_SEED = 42
 DATA_DIR = Path(__file__).with_name("data")
 INDEX_PATH = DATA_DIR / "index.csv"
 
@@ -13,7 +14,7 @@ INDEX_PATH = DATA_DIR / "index.csv"
 def generate_data():
     DATA_DIR.mkdir(exist_ok=True)
 
-    # Read the existing index before appending new rows.
+    # Read the existing index before appending new rows
     with INDEX_PATH.open("a+", newline="", encoding="utf-8") as index_file:
         index_file.seek(0)
         rows = csv.DictReader(index_file)
@@ -43,11 +44,17 @@ def generate_data():
                 Image.fromarray(image).save(output, format="PNG")
 
             writer.writerow([image_id, filename, x, y])
-            print(f"{filename} → center ({x}, {y})")
+            print(f"{filename} -> center ({x}, {y})")
+
+
+def split_image_ids(image_count, rng):
+    # use 80 percent to train and 10 percent each for validation and testing
+    ids = rng.permutation(image_count)
+    return np.split(ids, [image_count * 8 // 10, image_count * 9 // 10])
 
 
 def load_data():
-    # Keep the most recent image for each distinct square center.
+    # Keep the most recent image for each distinct square center
     unique = {}
     with INDEX_PATH.open(newline="", encoding="utf-8") as index_file:
         for row in csv.DictReader(index_file):
@@ -61,7 +68,7 @@ def load_data():
             images.append(np.asarray(picture.convert("L")).flatten())
         centers.append(center)
 
-    # Scale pixel values and coordinates to 0–1.
+    # Scale pixel values and coordinates to 0-1
     images = np.asarray(images, dtype="float32") / 255
     centers = np.asarray(centers, dtype="float32") / 31
     return images, centers
